@@ -1,0 +1,12 @@
+{
+  "tasks": [
+    {
+      "id": 1,
+      "title": "Aprender c#",
+      "description": "Aprender lenguajes de programación",
+      "completed": true,
+      "createdAt": "2025-11-15T03:23:30.742Z",
+      "updatedAt": "2025-11-15T03:25:01.981Z"
+    }
+  ]
+}

@@ -1,0 +1,69 @@
+<div class="task-list-container">
+  <div class="header">
+    <h1>TaskSync - Gestión de Tareas</h1>
+    <p class="subtitle">Actualización en tiempo real con Socket.IO</p>
+  </div>
+
+  <!-- Formulario para agregar/editar tareas -->
+  <app-task-form 
+    [task]="selectedTask"
+    (taskSaved)="onTaskSaved()"
+    (cancelled)="onCancelEdit()">
+  </app-task-form>
+
+  <!-- Mensajes de error -->
+  <div class="error-message" *ngIf="error">
+    {{ error }}
+  </div>
+
+  <!-- Indicador de carga -->
+  <div class="loading" *ngIf="isLoading">
+    <p>Cargando tareas...</p>
+  </div>
+
+  <!-- Lista de tareas -->
+  <div class="tasks-wrapper" *ngIf="!isLoading">
+    <div class="tasks-header">
+      <h2>Tareas ({{ tasks.length }})</h2>
+      <span class="connection-status" [class.connected]="socketService.isConnected()">
+        {{ socketService.isConnected() ? 'Conectado' : 'Desconectado' }}
+      </span>
+    </div>
+
+    <div class="tasks-list" *ngIf="tasks.length > 0; else noTasks">
+      <div class="task-item" *ngFor="let task of tasks" [class.completed]="task.completed">
+        <div class="task-content">
+          <div class="task-checkbox">
+            <input 
+              type="checkbox" 
+              [checked]="task.completed"
+              (change)="toggleComplete(task)"
+              [id]="'task-' + task.id">
+            <label [for]="'task-' + task.id"></label>
+          </div>
+          
+          <div class="task-details">
+            <h3 [class.line-through]="task.completed">{{ task.title }}</h3>
+            <p *ngIf="task.description">{{ task.description }}</p>
+            <small class="task-date">
+              Creada: {{ task.createdAt | date:'short' }}
+              <span *ngIf="task.updatedAt"> | Actualizada: {{ task.updatedAt | date:'short' }}</span>
+            </small>
+          </div>
+        </div>
+        
+        <div class="task-actions">
+          <button class="btn-edit" (click)="editTask(task)">Editar</button>
+          <button class="btn-delete" (click)="deleteTask(task.id)">Eliminar</button>
+        </div>
+      </div>
+    </div>
+
+    <ng-template #noTasks>
+      <div class="no-tasks">
+        <p>No hay tareas registradas</p>
+        <p class="hint">Agrega una nueva tarea usando el formulario superior</p>
+      </div>
+    </ng-template>
+  </div>
+</div>

@@ -1,0 +1,52 @@
+<div class="task-form-container">
+  <div class="form-header">
+    <h2>{{ isEditMode ? 'Editar Tarea' : 'Nueva Tarea' }}</h2>
+  </div>
+
+  <form (ngSubmit)="onSubmit()" class="task-form">
+    <div class="form-group">
+      <label for="title">Título *</label>
+      <input 
+        type="text" 
+        id="title"
+        name="title"
+        [(ngModel)]="title"
+        placeholder="Ingresa el título de la tarea"
+        [disabled]="isSubmitting"
+        required>
+    </div>
+
+    <div class="form-group">
+      <label for="description">Descripción</label>
+      <textarea 
+        id="description"
+        name="description"
+        [(ngModel)]="description"
+        placeholder="Ingresa una descripción opcional"
+        [disabled]="isSubmitting"
+        rows="3"></textarea>
+    </div>
+
+    <div class="error-message" *ngIf="error">
+      {{ error }}
+    </div>
+
+    <div class="form-actions">
+      <button 
+        type="submit" 
+        class="btn-submit"
+        [disabled]="isSubmitting || !title.trim()">
+        {{ isSubmitting ? 'Guardando...' : (isEditMode ? 'Actualizar' : 'Agregar Tarea') }}
+      </button>
+      
+      <button 
+        type="button" 
+        class="btn-cancel"
+        (click)="onCancel()"
+        [disabled]="isSubmitting"
+        *ngIf="isEditMode">
+        Cancelar
+      </button>
+    </div>
+  </form>
+</div>
