@@ -1,6 +1,6 @@
 # TaskSync - Aplicación de Gestión de Tareas en Tiempo Real
 
-![TaskSync Banner](https://img.shields.io/badge/Angular-v19-red?logo=angular) ![Node.js](https://img.shields.io/badge/Node.js-v18+-green?logo=node.js) ![Socket.IO](https://img.shields.io/badge/Socket.IO-v4.6-blue?logo=socket.io)
+![TaskSync Banner](https://img.shields.io/badge/Angular-v20-red?logo=angular) ![Node.js](https://img.shields.io/badge/Node.js-v18+-green?logo=node.js) ![Socket.IO](https://img.shields.io/badge/Socket.IO-v4.6-blue?logo=socket.io)
 
 TaskSync es una aplicación web colaborativa de gestión de tareas que combina **peticiones asíncronas con Axios** y **comunicación en tiempo real con Socket.IO**, permitiendo a múltiples usuarios trabajar simultáneamente y ver los cambios instantáneamente.
 
