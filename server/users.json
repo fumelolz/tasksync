@@ -1,0 +1,20 @@
+{
+  "users": [
+    {
+      "id": 1,
+      "username": "dany_magadan@hotmail.com",
+      "password": "$2b$10$iZJ8FcZVgdrE5mCOhQGkk.oRUQ3cPcExQkCccoQzqWlkmQeAMVAr6",
+      "mfaSecret": "HAZG4XLIIRBVETCMJQ2U4ZCRPBKU4RRTPV2HKVDUFFUW6KLGMRTA",
+      "mfaEnabled": true,
+      "createdAt": "2025-12-04T20:05:28.956Z"
+    },
+    {
+      "id": 2,
+      "username": "carlos.lopez@example.com",
+      "password": "$2b$10$l3EpN7CsDGRcX8jE0ePAounHpXzSakmNZtdGU8eZeroa8OGS/bBpq",
+      "mfaSecret": "KQSTSWRTIR3FCSR2GUSDUOJ2KVJVMUJ2HBSXCYKVGBFGEMDGKRNA",
+      "mfaEnabled": true,
+      "createdAt": "2025-12-06T16:39:08.218Z"
+    }
+  ]
+}

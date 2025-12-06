@@ -1,3 +1,22 @@
-<app-task-list></app-task-list>
-<router-outlet></router-outlet>
+<div class="app-container">
+  <!-- Navbar -->
+  <nav class="navbar" *ngIf="isAuthenticated">
+    <div class="navbar-content">
+      <div class="navbar-brand">
+        <h2>TaskSync</h2>
+      </div>
+      <div class="navbar-menu">
+        <span class="user-info">{{ currentUser?.username }}</span>
+        <a routerLink="/tasks" routerLinkActive="active">Tareas</a>
+        <a routerLink="/mfa-setup" routerLinkActive="active" *ngIf="!currentUser?.mfaEnabled">Configurar MFA</a>
+        <button class="btn-logout" (click)="logout()">Cerrar Sesión</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Router Outlet -->
+  <div class="main-content">
+    <router-outlet></router-outlet>
+  </div>
+</div>
 

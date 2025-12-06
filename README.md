@@ -19,7 +19,9 @@ TaskSync es una aplicación web colaborativa de gestión de tareas que combina *
 - **CRUD Completo**: Crear, leer, actualizar y eliminar tareas
 - **Sincronización en Tiempo Real**: Los cambios se reflejan instantáneamente en todos los clientes conectados
 - **Notificaciones Automáticas**: Socket.IO emite eventos cuando se agregan, modifican o eliminan tareas
-- **Persistencia de Datos**: Las tareas se almacenan en un archivo JSON
+- **Autenticación de Usuarios**: Sistema de registro y login con validación de credenciales
+- **Autenticación de Dos Factores (MFA)**: Seguridad adicional mediante códigos TOTP generados por apps como Google Authenticator
+- **Persistencia de Datos**: Las tareas y usuarios se almacenan en archivos JSON
 - **Interfaz Moderna**: Diseño limpio y responsive con Angular
 - **Comunicación Asíncrona**: Uso de Axios para peticiones HTTP eficientes
 
@@ -29,6 +31,8 @@ TaskSync es una aplicación web colaborativa de gestión de tareas que combina *
 - **Node.js** - Entorno de ejecución
 - **Express** - Framework web
 - **Socket.IO** - Comunicación en tiempo real
+- **speakeasy** - Generación y validación de códigos TOTP para MFA
+- **qrcode** - Generación de códigos QR para configuración MFA
 - **CORS** - Manejo de permisos cross-origin
 - **File System (fs)** - Persistencia de datos
 
@@ -45,7 +49,8 @@ TaskSync es una aplicación web colaborativa de gestión de tareas que combina *
 tasksync/
 ├── server/                     # Backend Node.js
 │   ├── server.js               # Servidor Express + Socket.IO
-│   ├── data.json               # Base de datos JSON
+│   ├── data.json               # Base de datos de tareas
+│   ├── users.json              # Base de datos de usuarios
 │   └── package.json            # Dependencias del backend
 │
 └── tasksync-frontend/          # Frontend Angular
@@ -55,8 +60,14 @@ tasksync/
     │       │   └── task.model.ts       # Interfaz Task
     │       ├── services/
     │       │   ├── task.service.ts     # Servicio Axios (CRUD)
-    │       │   └── socket.service.ts   # Servicio Socket.IO
+    │       │   ├── socket.service.ts   # Servicio Socket.IO
+    │       │   └── auth.service.ts     # Servicio de autenticación
+    │       ├── guards/
+    │       │   └── auth.guard.ts       # Protección de rutas
     │       ├── components/
+    │       │   ├── login/              # Componente de login
+    │       │   ├── register/           # Componente de registro
+    │       │   ├── mfa-setup/          # Configuración MFA
     │       │   ├── task-list/          # Componente lista de tareas
     │       │   └── task-form/          # Componente formulario
     │       └── app.component.ts
@@ -88,6 +99,8 @@ npm install
 - socket.io
 - cors
 - axios
+- speakeasy
+- qrcode
 
 ### 3. Instalar dependencias del frontend
 
@@ -186,7 +199,95 @@ onTaskAdded(): Observable<Task> {
 
 ## API Endpoints
 
-### GET `/tasks`
+### Autenticación
+
+#### POST `/auth/register`
+Registra un nuevo usuario
+
+**Body:**
+```json
+{
+  "username": "usuario123",
+  "password": "contraseña123"
+}
+```
+
+#### POST `/auth/login`
+Inicia sesión
+
+**Body:**
+```json
+{
+  "username": "usuario123",
+  "password": "contraseña123"
+}
+```
+
+**Respuesta (sin MFA):**
+```json
+{
+  "token": "jwt-token-here",
+  "user": {
+    "id": 1,
+    "username": "usuario123",
+    "mfaEnabled": false
+  }
+}
+```
+
+**Respuesta (con MFA):**
+```json
+{
+  "requiresMFA": true,
+  "tempToken": "temporary-token"
+}
+```
+
+#### POST `/auth/verify-mfa`
+Verifica código MFA
+
+**Body:**
+```json
+{
+  "tempToken": "temporary-token",
+  "token": "123456"
+}
+```
+
+#### POST `/auth/mfa/setup`
+Genera secreto y QR para configurar MFA
+
+**Headers:**
+```
+Authorization: Bearer jwt-token
+```
+
+**Respuesta:**
+```json
+{
+  "secret": "base32-secret",
+  "qrCode": "data:image/png;base64,..."
+}
+```
+
+#### POST `/auth/mfa/verify`
+Activa MFA después de verificar código
+
+**Headers:**
+```
+Authorization: Bearer jwt-token
+```
+
+**Body:**
+```json
+{
+  "token": "123456"
+}
+```
+
+### Tareas
+
+#### GET `/tasks`
 Obtiene todas las tareas
 
 **Respuesta:**
@@ -254,17 +355,30 @@ Para ver la aplicación en funcionamiento con dos usuarios conectados simultáne
 
 ## Colaboración en Tiempo Real
 
-La aplicación permite que múltiples usuarios trabajen simultáneamente:
+La aplicación permite que múltiples usuarios autenticados trabajen simultáneamente:
 
-1. Abre la aplicación en **dos navegadores diferentes** (o pestañas en modo incógnito)
-2. Crea una tarea en el **navegador A**
-3. Observa cómo aparece instantáneamente en el **navegador B**
-4. Edita o elimina desde cualquier navegador
-5. Los cambios se sincronizan automáticamente
+1. Registra usuarios en **dos navegadores diferentes** (o pestañas en modo incógnito)
+2. Inicia sesión en ambos navegadores
+3. Crea una tarea en el **navegador A**
+4. Observa cómo aparece instantáneamente en el **navegador B**
+5. Edita o elimina desde cualquier navegador
+6. Los cambios se sincronizan automáticamente
+
+## Seguridad con MFA
+
+Para habilitar la autenticación de dos factores:
+
+1. Inicia sesión en tu cuenta
+2. Ve a "Configurar MFA" en el menú
+3. Escanea el código QR con Google Authenticator, Authy o similar
+4. Ingresa el código de 6 dígitos para activar MFA
+5. En futuros inicios de sesión, se solicitará el código además de la contraseña
 
 ## Notas Importantes
 
 - El servidor debe estar corriendo antes de iniciar el frontend
 - Por defecto, el backend usa el puerto **3000** y el frontend el **4200**
 - Las tareas se guardan en `server/data.json`
+- Los usuarios se guardan en `server/users.json`
 - La conexión Socket.IO se indica con un punto verde/rojo en la interfaz
+- Para usar MFA necesitas una app autenticadora compatible con TOTP (Google Authenticator, Authy, etc.)

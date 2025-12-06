@@ -11,11 +11,24 @@ export class SocketService {
   private readonly SERVER_URL = 'http://localhost:3000';
 
   constructor() {
-    this.socket = io(this.SERVER_URL);
+    // Inicializar socket sin conectar automáticamente
+    this.socket = io(this.SERVER_URL, {
+      autoConnect: false
+    });
   }
 
-  // Conectar al servidor
+  // Conectar al servidor con autenticación JWT
   connect(): void {
+    const token = sessionStorage.getItem('token');
+    
+    if (!token) {
+      console.error('No hay token disponible para conectar Socket.IO');
+      return;
+    }
+
+    // Configurar token en el handshake
+    this.socket.auth = { token };
+    
     if (!this.socket.connected) {
       this.socket.connect();
     }

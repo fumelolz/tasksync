@@ -16,6 +16,15 @@ export class TaskService {
         'Content-Type': 'application/json'
       }
     });
+
+    // Agregar interceptor para incluir token JWT en todas las peticiones
+    this.api.interceptors.request.use(config => {
+      const token = sessionStorage.getItem('token');
+      if (token) {
+        config.headers.Authorization = `Bearer ${token}`;
+      }
+      return config;
+    });
   }
 
   // Obtener todas las tareas

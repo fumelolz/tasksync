@@ -1,12 +1,12 @@
 {
   "tasks": [
     {
-      "id": 1,
-      "title": "Aprender c#",
-      "description": "Aprender lenguajes de programación",
+      "id": 3,
+      "title": "Prueba de funcionalidad",
+      "description": "awdawdwd",
       "completed": true,
-      "createdAt": "2025-11-15T03:23:30.742Z",
-      "updatedAt": "2025-11-15T03:25:01.981Z"
+      "createdAt": "2025-12-06T16:40:24.764Z",
+      "updatedAt": "2025-12-06T16:40:26.954Z"
     }
   ]
 }

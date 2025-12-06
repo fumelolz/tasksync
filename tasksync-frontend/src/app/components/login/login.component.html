@@ -1,0 +1,87 @@
+<div class="login-container">
+  <div class="login-card">
+    <h1>TaskSync Login</h1>
+    
+    <!-- Formulario de Login inicial -->
+    <div *ngIf="!requiresMFA" class="form-section">
+      <form (ngSubmit)="onLogin()">
+        <div class="form-group">
+          <label for="username">Usuario</label>
+          <input
+            type="text"
+            id="username"
+            [(ngModel)]="username"
+            name="username"
+            placeholder="Ingresa tu usuario"
+            required
+            [disabled]="loading"
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="password">Contraseña</label>
+          <input
+            type="password"
+            id="password"
+            [(ngModel)]="password"
+            name="password"
+            placeholder="Ingresa tu contraseña"
+            required
+            [disabled]="loading"
+          />
+        </div>
+
+        <button type="submit" class="btn-primary" [disabled]="loading">
+          {{ loading ? 'Iniciando sesión...' : 'Iniciar Sesión' }}
+        </button>
+      </form>
+
+      <div class="register-link">
+        <p>¿No tienes cuenta? <a routerLink="/register">Regístrate aquí</a></p>
+      </div>
+    </div>
+
+    <!-- Formulario de MFA -->
+    <div *ngIf="requiresMFA" class="form-section">
+      <div class="mfa-info">
+        <p>Credenciales correctas</p>
+        <p>Ingresa el código de 6 dígitos de tu aplicación autenticadora</p>
+      </div>
+
+      <form (ngSubmit)="onVerifyMFA()">
+        <div class="form-group">
+          <label for="mfaToken">Código MFA</label>
+          <input
+            type="text"
+            id="mfaToken"
+            [(ngModel)]="mfaToken"
+            name="mfaToken"
+            placeholder="000000"
+            maxlength="6"
+            pattern="[0-9]{6}"
+            required
+            [disabled]="loading"
+            class="mfa-input"
+          />
+        </div>
+
+        <button type="submit" class="btn-primary" [disabled]="loading || mfaToken.length !== 6">
+          {{ loading ? 'Verificando...' : 'Verificar Código' }}
+        </button>
+
+        <button type="button" class="btn-secondary" (click)="resetForm()" [disabled]="loading">
+          Volver
+        </button>
+      </form>
+    </div>
+
+    <!-- Mensajes -->
+    <div *ngIf="errorMessage" class="alert alert-error">
+      {{ errorMessage }}
+    </div>
+
+    <div *ngIf="successMessage" class="alert alert-success">
+      {{ successMessage }}
+    </div>
+  </div>
+</div>

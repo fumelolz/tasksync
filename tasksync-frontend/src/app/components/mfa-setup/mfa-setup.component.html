@@ -1,0 +1,78 @@
+<div class="mfa-container">
+  <div class="mfa-card">
+    <h1>Configurar Autenticación de Dos Factores</h1>
+    <p class="subtitle">Mejora la seguridad de tu cuenta con MFA</p>
+
+    <!-- Paso 1: Generar QR -->
+    <div *ngIf="step === 'generate'" class="step-section">
+      <div class="info-box">
+        <h3>¿Qué es MFA?</h3>
+        <p>La Autenticación Multifactor (MFA) agrega una capa extra de seguridad a tu cuenta.</p>
+        <p>Necesitarás una aplicación autenticadora como:</p>
+        <ul>
+          <li>Google Authenticator</li>
+          <li>Microsoft Authenticator</li>
+          <li>Authy</li>
+        </ul>
+      </div>
+
+      <button class="btn-primary" (click)="generateQR()" [disabled]="loading || currentUser?.mfaEnabled">
+        {{ loading ? 'Generando...' : 'Generar Código QR' }}
+      </button>
+
+      <button class="btn-secondary" (click)="skipMFA()">
+        Omitir (Configurar después)
+      </button>
+    </div>
+
+    <!-- Paso 2: Escanear y Verificar -->
+    <div *ngIf="step === 'verify'" class="step-section">
+      <div class="qr-section">
+        <h3>Paso 1: Escanea el código QR</h3>
+        <div class="qr-image" *ngIf="qrCode">
+          <img [src]="qrCode" alt="Código QR MFA" />
+        </div>
+
+        <div class="secret-section">
+          <p><strong>Código secreto manual:</strong></p>
+          <code class="secret-code">{{ secret }}</code>
+          <small>Usa este código si no puedes escanear el QR</small>
+        </div>
+      </div>
+
+      <div class="verify-section">
+        <h3>Paso 2: Verifica el código</h3>
+        <p>Ingresa el código de 6 dígitos que aparece en tu aplicación autenticadora</p>
+
+        <form (ngSubmit)="verifyAndEnable()">
+          <div class="form-group">
+            <input
+              type="text"
+              [(ngModel)]="verificationCode"
+              name="verificationCode"
+              placeholder="000000"
+              maxlength="6"
+              pattern="[0-9]{6}"
+              required
+              [disabled]="loading"
+              class="mfa-input"
+            />
+          </div>
+
+          <button type="submit" class="btn-primary" [disabled]="loading || verificationCode.length !== 6">
+            {{ loading ? 'Verificando...' : 'Verificar y Habilitar MFA' }}
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Mensajes -->
+    <div *ngIf="errorMessage" class="alert alert-error">
+      {{ errorMessage }}
+    </div>
+
+    <div *ngIf="successMessage" class="alert alert-success">
+      {{ successMessage }}
+    </div>
+  </div>
+</div>
